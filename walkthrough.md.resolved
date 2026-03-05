@@ -1,0 +1,83 @@
+# 구현 완료: AI 학습 로드맵 마인드맵 
+
+요청하신 **AI 학습 로드맵용 마인드맵 UI** (Svelte + D3) 구현이 성공적으로 완료되었습니다.
+프로젝트 소스코드는 `d:\projects\ai-mindmap` 경로에 안전하게 저장 및 빌드되었습니다.
+
+## 1. 개발된 주요 기능
+- **방사형 레이아웃**: 중심 노드('AI 학습 로드맵')에서 지정하신 3개의 큰 주제로 뻗어나가는 구조를 D3.js 트리 레이아웃 회전 변환을 통해 적용했습니다.
+- **상태에 따른 초록색 테마 연동**: `mindmapData.ts` 내의 `isCompleted: true`인 노드들은 녹색(Green) 계열로 활성화되어 배경색과 테두리가 적용되며, 미완료된 항목들은 점선 테두리가 있는 무채색 박스로 렌더링됩니다.
+- **Pan & Zoom 처리**: Svelte SVG 환경 위에 `d3-zoom`을 이식하여, 배경을 잡고 드래그하거나 마우스 휠을 통해 마인드맵을 축소/확대할 수 있는 기능을 구현했습니다.
+- **Svelte 정적 빌드**: GitHub Pages 환경에 맞게 서버 사이드 렌더링을 끈 SPA(SvelteKit + adapter-static)로 완벽하게 빌드(build 폴더 확인)되었습니다.
+
+## 2. 직접 동작 확인하는 방법 (Manual Verification)
+
+터미널이나 VSCode를 통해 본 프로젝트 디렉토리로 이동한 후 서버를 구동해 주세요.
+
+1. **디렉토리 이동하기**
+   ```bash
+   cd d:\projects\ai-mindmap
+   ```
+2. **개발용 라이브 서버 띄우기**
+   ```bash
+   npm run dev -- --open
+   ```
+   > 브라우저가 열리면 화면의 휠축소 확대, 드래그 이동을 직접 만져보시길 바랍니다.
+   
+3. **데이터를 변경해보기 (선택)**
+   - `src/data/mindmapData.ts` 파일을 열어 임의의 `isCompleted` 속성값을 `true/false` 로 변경해 보세요. 저장 즉시 화면에 노드의 색상이 전환되는 것을 볼 수 있습니다.
+
+## 3. GitHub Pages 배포 방법
+
+`npm run build` 를 실행하시면 `build` 폴더 안에 순수 HTML/JS 파일이 생성됩니다.
+가까운 시일 내에 깃헙에 올리실 경우 가장 추천하는 작업 절차입니다.
+
+**GitHub Repository의 Action을 통한 배포 권장:**
+프로젝트 루트 경로에 `.github/workflows/deploy.yml` 파일을 생성하시고 다음을 붙여 넣기하여 릴리즈를 자동화하세요. (GitHub Repo의 Pages 설정을 **GitHub Actions**로 미리 변경하셔야 합니다.)
+
+```yaml
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: 'main'
+
+jobs:
+  build_site:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: build
+        run: npm run build
+
+      - name: Upload Artifacts
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: 'build/'
+
+  deploy:
+    needs: build_site
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
+```
