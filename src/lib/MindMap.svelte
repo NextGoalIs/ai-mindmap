@@ -19,41 +19,10 @@
 
   let isDrawerOpen = $state(false);
   let selectedNode = $state<MapNode | null>(null);
-  let hasDragged = false;
 
-  function handleNodeClick(node: LayoutNode, event?: MouseEvent) {
-    if (hasDragged) {
-      hasDragged = false;
-      return;
-    }
+  function handleNodeClick(node: LayoutNode) {
     selectedNode = node.data;
     isDrawerOpen = true;
-  }
-
-  function draggable(element: SVGElement, layoutNode: LayoutNode) {
-    const drag = d3.drag<SVGElement, unknown>()
-      .on('start', () => {
-        hasDragged = false;
-        d3.select(element).raise(); // 드래그 중인 노드를 맨 위로(z-index 비슷하게)
-      })
-      .on('drag', (event) => {
-        hasDragged = true;
-        
-        // 현재 잡고 있는 해당 노드 (1개)만 이동
-        layoutNode.x += event.dx;
-        layoutNode.y += event.dy;
-        
-        // Svelte 5 반응성 강제 트리거 (연결선인 path 태그가 즉각적으로 리렌더링되게 함)
-        links = [...links];
-      });
-
-    d3.select(element).call(drag);
-
-    return {
-      destroy() {
-        d3.select(element).on('.drag', null);
-      }
-    };
   }
 
   function computeLayout() {
@@ -176,10 +145,9 @@
     {#each nodes as node (node.id)}
       {@const nodeWidth = calcNodeWidth(node.data.title, node.data.id === 'root')}
       <g 
-        use:draggable={node}
         transform="translate({node.x}, {node.y})" 
         class="hover:scale-105 transition-transform duration-200 cursor-pointer"
-        onclick={(e) => handleNodeClick(node, e)}
+        onclick={() => handleNodeClick(node)}
         role="button"
         tabindex="0"
         onkeydown={(e) => { if (e.key === 'Enter' || e.key === ' ') handleNodeClick(node); }}
